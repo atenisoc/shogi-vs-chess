@@ -1,0 +1,16 @@
+{
+  "variant": "lab",
+  "names": [
+    "material",
+    "king_safety",
+    "advancement"
+  ],
+  "weights": [
+    100.0,
+    80.0,
+    50.0
+  ],
+  "meta": {
+    "note": "light positional, parity-tuned"
+  }
+}

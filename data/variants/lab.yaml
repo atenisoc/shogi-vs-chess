@@ -1,0 +1,31 @@
+# =============================================================================
+#  Variant 定義: 研究ラボ (銅・Q・猛豹・盲虎・ナイト 全部入り)
+# =============================================================================
+#  特殊駒を一度に試せる実験用の対称配置。
+#    2桂 -> ナイト(八方桂)、2銀 -> 猛豹、2枚 -> 盲虎、角/飛の内側に 銅・Q を配置。
+#  180°対称なので先後は公平。ソース変更ゼロ、データだけで構成。
+# =============================================================================
+
+name: 研究ラボ (銅Q猛豹盲虎ナイト)
+pieces_file: pieces.yaml
+
+board_size: { width: 9, height: 9 }
+promotion_zone: 3
+drops: true
+rules:
+  nifu: true
+  no_drop_mate: true
+  max_moves: 512
+
+first_player: b
+
+initial_board:
+  - "w:L  w:KN w:BT w:G  w:K  w:G  w:ML w:KN w:L"
+  - ".    w:R  w:Cu .    w:Q  .    w:Cu w:B  ."
+  - "w:P  w:P  w:P  w:P  w:P  w:P  w:P  w:P  w:P"
+  - ".    .    .    .    .    .    .    .    ."
+  - ".    .    .    .    .    .    .    .    ."
+  - ".    .    .    .    .    .    .    .    ."
+  - "b:P  b:P  b:P  b:P  b:P  b:P  b:P  b:P  b:P"
+  - ".    b:B  b:Cu .    b:Q  .    b:Cu b:R  ."
+  - "b:L  b:KN b:ML b:G  b:K  b:G  b:BT b:KN b:L"

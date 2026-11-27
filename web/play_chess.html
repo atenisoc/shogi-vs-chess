@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>将棋 vs チェス｜登録不要・すぐにCOM対戦</title>
+<meta name="description" content="ページを開いてすぐ、登録不要・無料でCOM対戦できます。将棋とチェスが1つの盤で戦うブラウザゲーム。取った相手の駒も持ち駒として使えます。">
+<link rel="canonical" href="https://kayaigoing.org/shogi-chess/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="将棋 vs チェス｜登録不要・すぐにCOM対戦">
+<meta property="og:description" content="ページを開いてすぐ、登録不要・無料でCOM対戦できます。将棋とチェスが1つの盤で戦うブラウザゲーム。取った相手の駒も持ち駒として使えます。">
+<meta property="og:url" content="https://kayaigoing.org/shogi-chess/">
+<meta property="og:image" content="https://kayaigoing.org/shogi-chess/assets/ogp.png">
+<meta property="og:site_name" content="kayaigoing">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="将棋 vs チェス｜登録不要・すぐにCOM対戦">
+<meta name="twitter:description" content="ページを開いてすぐ、登録不要・無料でCOM対戦できます。将棋とチェスが1つの盤で戦うブラウザゲーム。">
+<meta name="twitter:image" content="https://kayaigoing.org/shogi-chess/assets/ogp.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"将棋 vs チェス","url":"https://kayaigoing.org/shogi-chess/","description":"ページを開いてすぐ、登録不要・無料でCOM対戦できます。将棋とチェスが1つの盤で戦うブラウザゲーム。取った相手の駒も持ち駒として使えます。","inLanguage":"ja","genre":["Board game","Strategy"],"applicationCategory":"Game","operatingSystem":"Web browser","gamePlatform":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--board-wood:#E8D9B4;--board-wood-edge:#C9AF7B;--grid-line:#6B5C3E;--ink:#2B2621;
+    --paper:#F5F0E4;--paper-deep:#EDE6D4;--ai:#2E4C7E;--suou:#8F2D3A;--text-secondary:#6b5f4f;}
+  *{box-sizing:border-box;}
+  body{margin:0;padding:1.4rem 1rem 2.4rem;background:var(--paper);
+    font-family:'Noto Sans JP',sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;}
+  .wrap{max-width:560px;width:100%;}
+  h1{font-family:'Noto Serif JP',serif;font-size:20px;text-align:center;margin:0 0 3px;}
+  .sub{text-align:center;font-size:12.5px;color:var(--text-secondary);margin:0 0 14px;line-height:1.7;}
+  .side-row{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin-bottom:5px;}
+  .side-label{font-size:11px;color:var(--text-secondary);min-width:88px;text-align:right;}
+  .hand{display:flex;gap:5px;flex-wrap:wrap;min-height:38px;flex:1;max-width:340px;padding:4px 8px;
+    border-radius:6px;background:var(--board-wood);border:.5px solid var(--board-wood-edge);}
+  .hbadge{position:relative;min-width:30px;height:34px;padding:0 3px;border-radius:4px;background:var(--paper-deep);
+    border:.5px solid #b9ab8c;display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif JP',serif;font-size:18px;cursor:pointer;}
+  .hbadge img{height:30px;} .hbadge.sel{outline:2px solid var(--ai);}
+  .hbadge .hcnt{position:absolute;right:0;bottom:-1px;font-size:10px;font-weight:700;color:var(--ink);
+    background:rgba(255,255,255,.75);border-radius:2px;padding:0 1px;line-height:1.1;}
+  .board-frame{background:var(--board-wood-edge);border-radius:5px;padding:9px;margin:4px 0;}
+  svg#board{display:block;width:100%;height:auto;cursor:pointer;}
+  .infoline{text-align:center;font-size:13px;min-height:22px;margin:10px 0 2px;}
+  .infoline b{color:var(--suou);}
+  .turn{display:inline-block;font-size:11px;padding:1px 9px;border-radius:10px;color:#fff;margin-right:6px;}
+  .turn.shogi{background:#6B5C3E;} .turn.chess{background:#b8892a;}
+  .controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  button{font-family:inherit;font-size:13px;padding:8px 15px;border-radius:6px;border:.5px solid #b9ab8c;
+    background:var(--paper-deep);color:var(--ink);cursor:pointer;} button.primary{background:var(--ai);color:#fff;border-color:var(--ai);}
+  button:disabled{opacity:.4;} select{font-family:inherit;font-size:13px;padding:7px 9px;border-radius:6px;border:.5px solid #b9ab8c;background:var(--paper-deep);}
+  .ctl-label{font-size:11px;color:var(--text-secondary);}
+  .note{text-align:center;font-size:11.5px;color:var(--text-secondary);margin-top:16px;line-height:1.7;}
+  .notes{max-width:440px;margin:8px auto 0;font-size:12px;line-height:1.75;color:var(--text-secondary);text-align:left;}
+  .notes p{margin:4px 0;}
+  .warn{color:#c62828;font-weight:700;}
+  .modal{position:fixed;inset:0;background:rgba(30,24,16,.5);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .card{background:var(--paper);border-radius:10px;padding:20px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+  .card .t{font-family:'Noto Serif JP',serif;font-size:16px;margin-bottom:14px;}
+  .topbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:2px 0 10px;}
+  .topbar button{padding:7px 12px;} .topbar select{padding:6px 6px;margin-left:2px;}
+  .topbar .ctl-label{display:inline-flex;align-items:center;gap:2px;}
+  details.rules{max-width:480px;margin:14px auto 0;border:.5px solid var(--board-wood-edge);border-radius:8px;background:var(--paper-deep);}
+  details.rules>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--ink);list-style:none;}
+  details.rules>summary::-webkit-details-marker{display:none;}
+  details.rules>summary::before{content:"▶ ";font-size:10px;color:var(--text-secondary);}
+  details.rules[open]>summary::before{content:"▼ ";}
+  .rules-body{padding:2px 16px 14px;font-size:12.5px;line-height:1.75;color:var(--ink);}
+  .rules-body h4{margin:12px 0 4px;font-size:13px;color:var(--suou);border-bottom:.5px solid var(--board-wood-edge);padding-bottom:2px;}
+  .rules-body p{margin:3px 0;}
+  .rule-legend{font-size:11px;color:var(--text-secondary);margin:2px 0 8px;line-height:1.6;}
+  .rule-row{display:flex;align-items:center;gap:10px;margin:7px 0;}
+  .rule-row .diag{flex:none;line-height:0;}
+  .rule-row .rtext{font-size:12.5px;line-height:1.5;}
+  @media(max-width:600px){body{padding:1rem .35rem 1.5rem;overflow-x:hidden;}
+    .side-row{width:100vw;margin-left:calc(50% - 50vw);padding:0 .5rem;}
+    .board-frame{width:100vw;margin-left:calc(50% - 50vw);padding:4px;border-radius:0;}.hand{max-width:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>将棋 vs チェス <span style="font-size:12px;color:var(--text-secondary)">Ver 0.4</span></h1>
+  <p class="sub">ページを開いてすぐ、登録不要・無料でCOM対戦できます。</p>
+  <div class="topbar">
+    <button id="btn-takeback" data-track-label="takeback" disabled>待った</button>
+    <span class="ctl-label">強さ<select id="level" data-track-label="level"><option value="weak">弱い</option><option value="normal" selected>ふつう</option><option value="strong">強い</option></select></span>
+    <span class="ctl-label">担当<select id="human" data-track-label="human-side"><option value="shogi" selected>将棋(下)</option><option value="chess">チェス(下)</option></select></span>
+    <button id="btn-new" class="primary" data-track-label="new-game">新規対局</button>
+  </div>
+  <div class="side-row"><span class="side-label" id="label-top"></span><div class="hand" id="hand-top"></div></div>
+  <div class="board-frame"><svg id="board" viewBox="0 0 378 378" role="img" aria-label="盤"></svg></div>
+  <div class="side-row"><span class="side-label" id="label-bottom"></span><div class="hand" id="hand-bottom"></div></div>
+
+  <div class="infoline" id="info">&nbsp;</div>
+
+  <div class="notes">
+    <p>① <span class="warn">取った相手の駒は「持ち駒として打てます。」</span></p>
+    <p>② 将棋側は最初から<b>角と歩</b>を持駒にしています<br>　　(チェスと互角にするためのバランス調整)。</p>
+  </div>
+
+  <details class="rules">
+    <summary>ルール・駒の動き</summary>
+    <div class="rules-body">
+      <p class="rule-legend">図の見方（上が前）: <b style="color:#2E4C7E">●</b>=1マス ／ <b style="color:#2E4C7E">─</b>=その方向へ何マスでも ／ <b style="color:#2E4C7E">○</b>=飛び越えて着地 ／ <b style="color:#c62828">×</b>=取る時のみ</p>
+      <h4>将棋の駒（成ると【 】）</h4>
+      <div class="rule-row"><span class="diag" data-diag="fu"></span><div class="rtext"><b>歩</b> 前へ1。【と】＝金</div></div>
+      <div class="rule-row"><span class="diag" data-diag="kyo"></span><div class="rtext"><b>香</b> 前へ何マスでも。【成香】＝金</div></div>
+      <div class="rule-row"><span class="diag" data-diag="kei"></span><div class="rtext"><b>桂</b> 前方左右へ桂馬跳び（駒を飛び越す）。【成桂】＝金</div></div>
+      <div class="rule-row"><span class="diag" data-diag="gin"></span><div class="rtext"><b>銀</b> 前と斜め4方向へ1。【成銀】＝金</div></div>
+      <div class="rule-row"><span class="diag" data-diag="kin"></span><div class="rtext"><b>金</b> 斜め後ろ以外の6方向へ1（成りなし）</div></div>
+      <div class="rule-row"><span class="diag" data-diag="kaku"></span><div class="rtext"><b>角</b> 斜めに何マスでも。【馬】＝角＋上下左右1</div></div>
+      <div class="rule-row"><span class="diag" data-diag="hi"></span><div class="rtext"><b>飛</b> 縦横に何マスでも。【竜】＝飛＋斜め1</div></div>
+      <div class="rule-row"><span class="diag" data-diag="gyoku"></span><div class="rtext"><b>玉</b> 全方向へ1</div></div>
+      <p>成り＝相手陣3段に入る／出る／その中で動くとき選択（歩・香・桂は行き所が無ければ強制）</p>
+      <h4>チェスの駒</h4>
+      <div class="rule-row"><span class="diag" data-diag="pawn"></span><div class="rtext"><b>ポーン</b> 前へ1（<span style="color:#c62828">×</span>＝斜め前で取る）。最終段でクイーンに昇格</div></div>
+      <div class="rule-row"><span class="diag" data-diag="knight"></span><div class="rtext"><b>ナイト</b> 8方向へL跳び（駒を飛び越す）＝八方桂</div></div>
+      <div class="rule-row"><span class="diag" data-diag="bishop"></span><div class="rtext"><b>ビショップ</b> 斜めに何マスでも（＝角）</div></div>
+      <div class="rule-row"><span class="diag" data-diag="rook"></span><div class="rtext"><b>ルーク</b> 縦横に何マスでも（＝飛）</div></div>
+      <div class="rule-row"><span class="diag" data-diag="queen"></span><div class="rtext"><b>クイーン</b> 縦横斜めに何マスでも</div></div>
+      <div class="rule-row"><span class="diag" data-diag="king"></span><div class="rtext"><b>キング</b> 全方向へ1（キャスリング有）</div></div>
+      <h4>共通ルール</h4>
+      <p>取った相手の駒は自分の持ち駒として空きマスへ打てる（金＝チェス軍／木＝将棋軍）</p>
+      <p>二歩禁止（同じ縦列に自分の歩を2枚置けない）／相手の玉・キングを詰ませたら勝ち</p>
+    </div>
+  </details>
+</div>
+
+<div class="modal" id="promo" style="display:none;"><div class="card"><div class="t">成りますか?</div>
+  <button id="pyes" class="primary">成る</button> <button id="pno">そのまま</button></div></div>
+<div class="modal" id="over" style="display:none;"><div class="card"><div class="t" id="over-t"></div>
+  <button id="oagain" class="primary">もう一度</button> <button id="oclose">盤面を見る</button></div></div>
+<div class="modal" id="confirm-new" style="display:none;"><div class="card"><div class="t">新規対局を始めますか?</div>
+  <div style="font-size:12px;color:var(--text-secondary);margin:-6px 0 14px;">現在の対局は破棄されます</div>
+  <button id="cn-yes" class="primary" data-track-label="new-game-confirm">はい</button> <button id="cn-no" data-track-label="new-game-cancel">いいえ</button></div></div>
+
+<script>
+"use strict";
+const CELL=42,NS="http://www.w3.org/2000/svg";
+let COLS=9,ROWS=8;                    // 盤は 9列×8段(state から上書き)
+let lastAnimPly=-1;                   // 直近でアニメ済みの手数(移動アニメ用)
+const cx=c=>c*CELL+CELL/2, cy=r=>r*CELL+CELL/2;
+// チェス担当のときは盤を180度回転(担当を下側に)。盤座標(r,c)→画面座標(sr,sc)。
+const flip=()=>!!(state&&state.human==="chess");
+const sr=r=>flip()?ROWS-1-r:r, scl=c=>flip()?COLS-1-c:c;
+const $=id=>document.getElementById(id);
+let state=null, sel=null, busy=false, promoCb=null;
+
+// --- 駒の動き図(インラインSVG生成。上=前) ---
+const DIR8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DIAG_SPEC={
+  fu:{steps:[[-1,0]]}, kyo:{slides:[[-1,0]]}, kei:{jumps:[[-2,-1],[-2,1]]},
+  gin:{steps:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]]},
+  kin:{steps:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]]},
+  kaku:{slides:[[-1,-1],[-1,1],[1,-1],[1,1]]}, hi:{slides:[[-1,0],[1,0],[0,-1],[0,1]]},
+  gyoku:{steps:DIR8},
+  pawn:{steps:[[-1,0]],caps:[[-1,-1],[-1,1]]},
+  knight:{jumps:[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]},
+  bishop:{slides:[[-1,-1],[-1,1],[1,-1],[1,1]]}, rook:{slides:[[-1,0],[1,0],[0,-1],[0,1]]},
+  queen:{slides:DIR8}, king:{steps:DIR8},
+};
+function diagSVG(spec){
+  const N=5,C=14,S=N*C,mid=2, P=c=>c*C+C/2;
+  let g=`<rect width="${S}" height="${S}" fill="#f3ecda" stroke="#c9af7b" stroke-width="0.8"/>`;
+  for(let i=1;i<N;i++)g+=`<line x1="${i*C}" y1="0" x2="${i*C}" y2="${S}" stroke="#dccfa8" stroke-width="0.4"/><line x1="0" y1="${i*C}" x2="${S}" y2="${i*C}" stroke="#dccfa8" stroke-width="0.4"/>`;
+  (spec.slides||[]).forEach(([dr,dc])=>{let r=mid,c=mid;while(r+dr>=0&&r+dr<N&&c+dc>=0&&c+dc<N){r+=dr;c+=dc;}
+    g+=`<line x1="${P(mid)}" y1="${P(mid)}" x2="${P(c)}" y2="${P(r)}" stroke="#2E4C7E" stroke-width="2" stroke-linecap="round"/>`;});
+  (spec.steps||[]).forEach(([dr,dc])=>g+=`<circle cx="${P(mid+dc)}" cy="${P(mid+dr)}" r="3.3" fill="#2E4C7E"/>`);
+  (spec.jumps||[]).forEach(([dr,dc])=>g+=`<circle cx="${P(mid+dc)}" cy="${P(mid+dr)}" r="3.5" fill="#f3ecda" stroke="#2E4C7E" stroke-width="1.6"/>`);
+  (spec.caps||[]).forEach(([dr,dc])=>{const x=P(mid+dc),y=P(mid+dr);g+=`<path d="M${x-3},${y-3} L${x+3},${y+3} M${x+3},${y-3} L${x-3},${y+3}" stroke="#c62828" stroke-width="1.5"/>`;});
+  g+=`<circle cx="${P(mid)}" cy="${P(mid)}" r="4.4" fill="#2B2621"/>`;
+  return `<svg viewBox="0 0 ${S} ${S}" width="54" height="54">${g}</svg>`;
+}
+function fillDiagrams(){document.querySelectorAll(".diag[data-diag]").forEach(el=>{const sp=DIAG_SPEC[el.getAttribute("data-diag")];if(sp)el.innerHTML=diagSVG(sp);});}
+
+// 公開ベースパス(サブパス /shogi-chess/ 配下でも動く。ローカル /chess は "/")
+const BASE=location.pathname.replace(/[^/]*$/,"");
+const url=p=>BASE+String(p).replace(/^\//,"");
+// 対局ID(このタブのJSメモリだけに保持。Cookie/localStorage不使用)
+const GID=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():("g"+Date.now()+Math.random().toString(36).slice(2));
+async function api(path, body){
+  let b=body;
+  if(path.indexOf("/api/cs/")===0) b=Object.assign({gid:GID}, body||{});
+  const opt=(b===undefined)?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)};
+  return (await fetch(url(path),opt)).json();
+}
+function level(){const v=$("level").value; return v==="weak"?{skill:0,movetime:300}:v==="strong"?{skill:20,movetime:1500}:{skill:6,movetime:600};}
+
+async function init(){
+  fillDiagrams();
+  $("btn-new").onclick=()=>{$("confirm-new").style.display="flex";};
+  $("cn-yes").onclick=()=>{$("confirm-new").style.display="none";newGame();};
+  $("cn-no").onclick=()=>{$("confirm-new").style.display="none";};
+  $("btn-takeback").onclick=async()=>{busy=true;setState(await api("/api/cs/undo",{}));};
+  $("pyes").onclick=()=>{const c=promoCb;hidePromo();c&&c(true);};
+  $("pno").onclick=()=>{const c=promoCb;hidePromo();c&&c(false);};
+  $("oagain").onclick=()=>{$("over").style.display="none";newGame();};
+  $("oclose").onclick=()=>{$("over").style.display="none";};
+  await newGame();
+}
+async function newGame(){
+  sel=null; busy=true; $("info").textContent="対局を準備中…";
+  const lv=level();
+  const st=await api("/api/cs/new",{human:$("human").value,skill:lv.skill,movetime:lv.movetime});
+  setState(st);
+}
+function setState(st){
+  if(st && st.need_new){busy=false; newGame(); return;}        // 期限切れ→自動で新規対局
+  if(st && st.busy){$("info").textContent=st.error||"混雑しています。少し待ってください";busy=false;return;}
+  if(st.error && !st.board){$("info").textContent="エラー: "+st.error;busy=false;return;}
+  state=st; busy=false; render();
+  if(st.result && st.result.over){
+    const w=st.result.winner, me=st.human;
+    $("over-t").textContent=(w===me?"あなたの勝ち":"COMの勝ち")+"(詰み)";
+    $("over").style.display="flex";
+  }
+}
+
+// --- legal index ---
+function legalFrom(r,c){return (state.legal||[]).filter(m=>m.from && m.from[0]===r && m.from[1]===c);}
+function legalDrop(letter){return (state.legal||[]).filter(m=>m.drop===letter);}
+function targets(){const s=new Set();
+  if(sel&&sel.k==="b") legalFrom(sel.r,sel.c).forEach(m=>s.add(m.to[0]+","+m.to[1]));
+  if(sel&&sel.k==="d") legalDrop(sel.letter).forEach(m=>s.add(m.to[0]+","+m.to[1]));
+  return s;}
+
+function render(){
+  const b=$("board"); b.innerHTML="";
+  COLS=state.width||COLS; ROWS=state.height||ROWS;
+  const W=COLS*CELL, H=ROWS*CELL;
+  b.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const bg=document.createElementNS(NS,"rect");bg.setAttribute("width",W);bg.setAttribute("height",H);
+  bg.setAttribute("fill","var(--board-wood)");bg.setAttribute("stroke","var(--grid-line)");bg.setAttribute("stroke-width","1.2");b.appendChild(bg);
+  const lines=[];
+  for(let i=1;i<COLS;i++)lines.push([i*CELL,0,i*CELL,H]);
+  for(let j=1;j<ROWS;j++)lines.push([0,j*CELL,W,j*CELL]);
+  for(const[x1,y1,x2,y2]of lines){
+    const l=document.createElementNS(NS,"line");l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);
+    l.setAttribute("stroke","var(--grid-line)");l.setAttribute("stroke-width",".5");b.appendChild(l);}
+  if(state.last){const lm=(rc,fill,op)=>{const[r,c]=rc;const cir=document.createElementNS(NS,"circle");
+      cir.setAttribute("cx",cx(scl(c)));cir.setAttribute("cy",cy(sr(r)));cir.setAttribute("r",19);
+      cir.setAttribute("fill",fill);cir.setAttribute("opacity",op);b.appendChild(cir);};
+    if(state.last.from) lm(state.last.from,"#4aa3e0",".30");   // 薄い水色 = 移動前
+    if(state.last.to)   lm(state.last.to,"#e0554a",".32");}    // 薄い赤 = 移動先
+  if(sel&&sel.k==="b"){const rc=document.createElementNS(NS,"rect");rc.setAttribute("x",scl(sel.c)*CELL+2);rc.setAttribute("y",sr(sel.r)*CELL+2);
+    rc.setAttribute("width",CELL-4);rc.setAttribute("height",CELL-4);rc.setAttribute("rx",3);rc.setAttribute("fill","none");
+    rc.setAttribute("stroke","var(--ink)");rc.setAttribute("stroke-width","1.5");b.appendChild(rc);}
+  const animMove=(state.last&&state.last.from&&(state.ply||0)>lastAnimPly)?state.last:null;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=state.board[r][c];if(!p)continue;
+    const X=cx(scl(c)), Y=cy(sr(r));
+    const rot=(p.kind==="shogi")?(!!p.rotate!==flip()):false;   // 将棋駒のみ向きあり。盤反転でXOR。チェス駒は常に正立
+    const g=document.createElementNS(NS,"g");let el;
+    if(p.img){el=document.createElementNS(NS,"image");const s=CELL*0.98;
+      const folder=url(p.kind==="shogi"?"/assets/images/":"/assets/chess/");
+      el.setAttribute("href",folder+p.img+".png");el.setAttribute("x",X-s/2);el.setAttribute("y",Y-s/2);
+      el.setAttribute("width",s);el.setAttribute("height",s);el.setAttribute("preserveAspectRatio","xMidYMid meet");
+      if(rot)el.setAttribute("transform",`rotate(180 ${X} ${Y})`);
+    }else{el=document.createElementNS(NS,"text");el.setAttribute("x",X);el.setAttribute("y",Y);
+      el.setAttribute("text-anchor","middle");el.setAttribute("dominant-baseline","central");
+      el.setAttribute("font-family","'Noto Serif JP',serif");el.setAttribute("font-size","18");el.setAttribute("fill","var(--ink)");
+      el.textContent=p.glyph;if(rot)el.setAttribute("transform",`rotate(180 ${X} ${Y})`);}
+    g.appendChild(el); b.appendChild(g);
+    if(animMove&&r===animMove.to[0]&&c===animMove.to[1]){
+      const dx=(scl(animMove.from[1])-scl(c))*CELL, dy=(sr(animMove.from[0])-sr(r))*CELL;
+      const at=document.createElementNS(NS,"animateTransform");
+      at.setAttribute("attributeName","transform");at.setAttribute("type","translate");
+      at.setAttribute("from",`${dx} ${dy}`);at.setAttribute("to","0 0");
+      at.setAttribute("dur","0.17s");at.setAttribute("fill","freeze");at.setAttribute("begin","indefinite");
+      at.setAttribute("calcMode","spline");at.setAttribute("keyTimes","0;1");at.setAttribute("keySplines","0.25 0 0.15 1");
+      g.appendChild(at);try{at.beginElement();}catch(e){}}}
+  lastAnimPly=(state.ply||0);
+  const ts=targets();
+  ts.forEach(k=>{const[r,c]=k.split(",").map(Number);const occ=!!state.board[r][c];const d=document.createElementNS(NS,"circle");
+    d.setAttribute("cx",cx(scl(c)));d.setAttribute("cy",cy(sr(r)));d.setAttribute("r",occ?18:6.5);
+    d.setAttribute("fill",occ?"none":"var(--ink)");d.setAttribute("opacity",occ?"0.9":"0.32");
+    if(occ){d.setAttribute("stroke","var(--suou)");d.setAttribute("stroke-width","2");}b.appendChild(d);});
+  b.onclick=onClick;
+  renderHands(); renderInfo();
+  $("btn-takeback").disabled = busy || (state.ply||0)<2;
+}
+function armyLabel(side){return side==="chess"?"チェス軍 持駒":"将棋軍 持駒";}
+function fillHand(pos, side){
+  $("label-"+pos).textContent=armyLabel(side);
+  const el=$("hand-"+pos);el.innerHTML="";
+  (state.hands[side]||[]).forEach(h=>{const s=document.createElement("div");s.className="hbadge";
+    const hf=url(h.kind==="shogi"?"/assets/images/":"/assets/chess/");
+    if(h.img)s.innerHTML=`<img src="${hf}${h.img}.png">`+(h.count>1?`<span class="hcnt">${h.count}</span>`:""); else s.textContent=(h.glyph||h.letter)+(h.count>1?h.count:"");
+    if(sel&&sel.k==="d"&&sel.letter===h.letter&&side===state.human)s.classList.add("sel");
+    if(side===state.human)s.onclick=()=>onHand(h.letter);el.appendChild(s);});
+}
+function renderHands(){
+  const human=state.human, opp=(human==="shogi"?"chess":"shogi");
+  fillHand("top",opp); fillHand("bottom",human);   // 自分の持ち駒は常に下側
+}
+function renderInfo(){
+  const yourTurn = state.turn===state.human;
+  let h=`<span class="turn ${state.turn}">${state.turn==="shogi"?"将棋番":"チェス番"}</span>`;
+  h+= busy?"COM思考中…":(yourTurn?"あなたの番":"");
+  $("info").innerHTML=h;
+}
+
+function onClick(evt){
+  if(busy||!state||state.result.over) return;
+  if(state.turn!==state.human) return;
+  const b=$("board");const pt=b.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;
+  const loc=pt.matrixTransform(b.getScreenCTM().inverse());
+  const scC=Math.floor(loc.x/CELL),scR=Math.floor(loc.y/CELL);
+  if(scR<0||scR>=ROWS||scC<0||scC>=COLS)return;
+  const c=flip()?COLS-1-scC:scC, r=flip()?ROWS-1-scR:scR;   // 画面→盤座標
+  const ts=targets();
+  if(sel&&ts.has(r+","+c)){
+    let ms = sel.k==="b"?legalFrom(sel.r,sel.c).filter(m=>m.to[0]===r&&m.to[1]===c)
+                        :legalDrop(sel.letter).filter(m=>m.to[0]===r&&m.to[1]===c);
+    sel=null;
+    if(ms.length===1)return sendMove(ms[0]);
+    // 成る/不成の2択(将棋)
+    const prom=ms.find(m=>m.promote), plain=ms.find(m=>!m.promote);
+    if(!prom)return sendMove(plain); if(!plain)return sendMove(prom);
+    promoCb=(yes)=>sendMove(yes?prom:plain); $("promo").style.display="flex"; return;
+  }
+  const p=state.board[r][c];
+  sel=(p && p.owner===state.human)?{k:"b",r,c}:null;
+  render();
+}
+function onHand(letter){
+  if(busy||state.turn!==state.human)return;
+  sel=(sel&&sel.k==="d"&&sel.letter===letter)?null:{k:"d",letter};render();
+}
+async function sendMove(m){
+  busy=true; sel=null; renderInfo();
+  setState(await api("/api/cs/move",{usi:m.usi}));          // 人間手を即返す→持ち駒(取った駒)を即反映
+  if(state && state.board && !state.result.over && state.turn!==state.human){
+    busy=true; renderInfo();
+    const lv=level();
+    setState(await api("/api/cs/ai",{skill:lv.skill,movetime:lv.movetime}));   // COM着手
+  }
+}
+function hidePromo(){promoCb=null;$("promo").style.display="none";}
+window.addEventListener("DOMContentLoaded",init);
+</script>
+<script>
+/* アクセスカウンター (Cookie / localStorage / sessionStorage 不使用)。
+   /ring-api/hit は常にサイト絶対パスへ送る(サブパス配下でも共通API)。 */
+(function(){
+  if(location.hostname!=="kayaigoing.org")return;   /* 公開サイト以外(ローカル・フォーク)では送らない */
+  var SITE="shogi-chess", PAGE_ID="shogi-chess", PATH="/shogi-chess/";
+  function hit(type,label){
+    try{
+      fetch("/ring-api/hit",{method:"POST",headers:{"Content-Type":"application/json"},
+        keepalive:true,
+        body:JSON.stringify({site:SITE,page_id:PAGE_ID,path:PATH,event:type,label:label||null})});
+    }catch(e){}
+  }
+  window.addEventListener("DOMContentLoaded",function(){
+    hit("pageview");
+    document.querySelectorAll("[data-track-label]").forEach(function(el){
+      var ev=(el.tagName==="SELECT")?"change":"click";
+      el.addEventListener(ev,function(){hit("click",el.getAttribute("data-track-label"));});
+    });
+  });
+})();
+</script>
+</body>
+</html>

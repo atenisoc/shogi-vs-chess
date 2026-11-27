@@ -1,0 +1,42 @@
+MIT License
+
+Copyright (c) 2026 atenisoc (kayaigoing.org)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+Artwork (web/assets/, docs/images/)
+
+The piece images and the OGP/header image were made by the author for this
+project and are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Attribution: "Shogi vs Chess (kayaigoing.org)".
+
+----------------------------------------------------------------------
+
+Third-party software NOT included in this repository
+
+Fairy-Stockfish (https://github.com/fairy-stockfish/Fairy-Stockfish) is free
+software licensed under the GNU General Public License v3. It is a separate
+program that this project starts as a subprocess and talks to over the UCI
+protocol. scripts/get_engine.sh downloads and builds the unmodified upstream
+source at commit fb78cb561aa01708338e35b3dc3b65a42149a3c4. Any binary of it
+distributed alongside this project (for example as a release asset) is
+covered by the GPLv3, not by the MIT License above.
