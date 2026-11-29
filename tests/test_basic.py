@@ -37,6 +37,14 @@ class PureTests(unittest.TestCase):
         self.assertEqual(_clamp_int(-5, 0, 20, 20), 0)
         self.assertEqual(_clamp_int("x", 0, 20, 20), 20)
 
+    def test_start_fen_gives_chess_castling_rights(self):
+        # 説明文どおりチェス側がキャスリングできるよう、初期配置でチェス側(黒)に左右の権利を付ける。
+        ini = os.path.join(ROOT, "fsf", "chessshogi.ini")
+        with open(ini, encoding="utf-8") as f:
+            start = [ln for ln in f if ln.startswith("startFen")]
+        self.assertEqual(len(start), 1)
+        self.assertTrue(start[0].rstrip().endswith(" w kq - 0 1"), start[0])
+
     def test_python_selfplay_runs(self):
         from variant_shogi.ai import make_agent
         from variant_shogi.stats import play_one
@@ -84,6 +92,22 @@ class EngineTests(unittest.TestCase):
         self.post("/api/cs/new", {"gid": "i", "human": "shogi", "movetime": 50})
         r = self.post("/api/cs/move", {"gid": "i", "usi": "z9z9"})
         self.assertEqual(r.get("_code"), 400)
+
+    def test_chess_side_can_castle_kingside(self):
+        # 回帰テスト: startFen に castling 権が無く e8g8 が合法手に出なかった不具合。
+        self.post("/api/cs/new", {"gid": "castle", "human": "shogi", "movetime": 50})
+        st = None
+        for mv in ["a3a4", "h8g6", "a4a5", "h7h6", "b3b4", "g8h7", "b4b5"]:
+            st = self.post("/api/cs/move", {"gid": "castle", "usi": mv})
+            self.assertNotIn("_code", st, mv)
+        self.assertEqual(st["turn"], "chess")
+        self.assertIn("e8g8", {m["usi"] for m in st["legal"]})
+        st = self.post("/api/cs/move", {"gid": "castle", "usi": "e8g8"})
+        top = st["board"][0]                       # row0 = 8段目
+        self.assertIsNone(top[4])                  # e8 は空
+        self.assertEqual(top[6]["letter"], "k")    # キングは g8
+        self.assertEqual(top[5]["letter"], "u")    # ルークは f8
+        self.assertIsNone(top[8])                  # i8 は空
 
     def test_com_moves_first_when_human_is_chess(self):
         st = self.post("/api/cs/new", {"gid": "c", "human": "chess", "movetime": 50})
